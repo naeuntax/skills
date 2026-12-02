@@ -1,5 +1,7 @@
 # 세무법인나은 스킬 모음
 
+[![validate](https://github.com/naeuntax/skills/actions/workflows/validate.yml/badge.svg)](https://github.com/naeuntax/skills/actions/workflows/validate.yml)
+
 세무법인나은이 업무에 쓰는 AI 스킬을 모아 둔 저장소입니다. 스킬은 AI에게 "이 일은 이렇게 하라"고 알려 주는 설명서와 도구 묶음으로, 한 번 설치해 두면 누가 요청해도 같은 방식으로 결과물이 나옵니다.
 
 > © 2026 세무법인나은. All rights reserved.
@@ -42,13 +44,24 @@ skills/<스킬 이름>/     스킬 하나 = 폴더 하나 (SKILL.md가 설명서
 docs/install.md        도구별 설치·사용·업데이트 방법
 tests/<스킬 이름>/      반복 테스트용 자료와 비교 도구
 scripts/validate.py    모든 스킬의 형식 검사
+scripts/check_sensitive.py  공개하면 안 되는 내용이 섞였는지 검사
 scripts/package.py     업로드용 ZIP 만들기
 .claude-plugin/        Claude Code 명령어 설치용 설정
+AGENTS.md              사람과 AI가 함께 지키는 작업 규칙 (공개 저장소 주의사항)
+SECURITY.md            스킬이 하는 일, 문제 신고 방법
 CONTRIBUTING.md        스킬을 추가하거나 고치는 규칙
 CHANGELOG.md           버전별 변경 기록
 ```
 
-스킬을 추가하거나 고치려면 [CONTRIBUTING.md](CONTRIBUTING.md)를 먼저 읽어 주세요.
+스킬을 추가하거나 고치려면 [AGENTS.md](AGENTS.md)와 [CONTRIBUTING.md](CONTRIBUTING.md)를 먼저 읽어 주세요.
+
+## 안심하고 쓰실 수 있도록
+
+- 스킬의 코드는 Python 표준 라이브러리만 쓰고, 인터넷에 접속하지 않으며, 사용 기록을 모으지 않습니다.
+- 이 저장소에는 고객 정보나 내부 자료를 올리지 않습니다. 예시와 테스트 자료는 모두 지어낸 것입니다.
+- 모든 변경은 올라올 때 민감 정보 검사와 형식 검사를 자동으로 거칩니다.
+
+자세한 내용과 문제 신고 방법은 [SECURITY.md](SECURITY.md)에 있습니다.
 
 ## 문의
 

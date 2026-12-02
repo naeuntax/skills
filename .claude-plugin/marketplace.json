@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "naeun-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "세무법인나은 공개 스킬 모음",
   "owner": { "name": "naeuntax" },
   "plugins": [
@@ -9,7 +9,7 @@
       "name": "naeun",
       "source": "./",
       "description": "세무법인나은 업무용 스킬 (안내문 디자인 등)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": { "name": "naeuntax" }
     }
   ]

@@ -1,0 +1,61 @@
+{
+  "values": {
+    "02-6207-2536": "세무법인나은 대표전화. 홈페이지와 안내문에 공개된 번호",
+    "02-6280-6512": "세무법인나은 팩스. 안내문 하단에 공개된 번호",
+    "naeun@naeun.tax": "세무법인나은 대표 이메일. 안내문 하단에 공개된 주소",
+    "832-87-01222": "세무법인나은 사업자등록번호. 법인 정보로 공개된 번호",
+    "02-0000-0000": "존재하지 않는 예시 전화번호",
+    "123-45-67890": "존재하지 않는 예시 사업자등록번호",
+    "noreply@anthropic.com": "커밋 공동 작성자 표기에 쓰는 공개 주소"
+  },
+  "patterns": {
+    "[A-Za-z0-9._%+-]+@example\\.(?:com|org|net)": "예시 전용 도메인(RFC 2606)",
+    "[0-9]+\\+[A-Za-z0-9-]+@users\\.noreply\\.github\\.com": "GitHub 비공개 커밋 주소"
+  },
+  "images": {
+    "skills/naeun-notice-design/assets/orgs/naeun-favicon.webp": {
+      "sha256": "d550377a7ae18129a0aa77526dfcd47e7106499ff4e2803cf8fcb77fcaf1b61e",
+      "checked": "세무법인나은 심벌. 글자 없음"
+    },
+    "skills/naeun-notice-design/assets/orgs/naeun-logo.webp": {
+      "sha256": "a53aa8fa1bdfe4e7b468858b5a3cb2252720709ad043a182ee74ddd5214a26af",
+      "checked": "세무법인나은 로고. 글자와 심벌만 있음"
+    },
+    "skills/naeun-notice-design/examples/hometax-card/images/status-record.webp": {
+      "sha256": "d8a1d0e9d5cf6fbb4df6aa25f01f2549f4c51e832d97abeed7c569712b26c000",
+      "checked": "홈택스 카드 등록내역. 카드번호는 1234-****-****-0000 예시 값"
+    },
+    "skills/naeun-notice-design/examples/hometax-card/images/step2-switch.webp": {
+      "sha256": "c84c60cbda0466a122125449dbb4d24376410092099e5bd8e0b1011bd855b39f",
+      "checked": "홈택스 사업자 전환 화면. 이름 김나은, 상호 나은의원, 번호 123-45-67890 모두 예시 값"
+    },
+    "skills/naeun-notice-design/examples/hometax-card/images/step3-menu.webp": {
+      "sha256": "34be4664531a7ab6d25392874321a57f147656c13950ea6a9d57e03e5718aa1c",
+      "checked": "홈택스 메뉴 화면. 로그인 정보 없음"
+    },
+    "skills/naeun-notice-design/examples/hometax-card/images/step4-form.webp": {
+      "sha256": "268f5cd501d0e82024086f7772873ac7222aaa08ac2fb466d2cf55f208b81868",
+      "checked": "홈택스 카드 등록 화면. 상호 나은의원, 번호 123-45-67890, 전화 뒷자리 가림. 모두 예시 값"
+    },
+    "tests/naeun-notice-design/sources/income-tax-letter/images/folder-example.png": {
+      "sha256": "7b9bc5457798940dafd87dc5922d9323ed9b23224c25b580256f9211e1d0297e",
+      "checked": "테스트용으로 도형을 그려 만든 그림. 실제 화면이나 사진이 아님"
+    },
+    "tests/naeun-notice-design/sources/income-tax-letter/images/upload-screen.png": {
+      "sha256": "b6dfa06acf14339d0db23dbcf018acf2a5437edb11f3505226f1fa1b6a4de53e",
+      "checked": "테스트용으로 도형을 그려 만든 그림. 실제 화면이나 사진이 아님"
+    },
+    "tests/naeun-notice-design/sources/insurance-email/images/kakao-menu.png": {
+      "sha256": "3bf8add44eda9dc4f444999baef9cb0a4104f978b079a0476e58029b05f98733",
+      "checked": "테스트용으로 도형을 그려 만든 그림. 실제 화면이나 사진이 아님"
+    },
+    "tests/naeun-notice-design/sources/office-move-memo/images/building.jpg": {
+      "sha256": "bc5557ca34a1fe32f830507a161636cad45c1a1aa3a82cdffa3ab3548bece511",
+      "checked": "테스트용으로 도형을 그려 만든 그림. 실제 화면이나 사진이 아님"
+    },
+    "tests/naeun-notice-design/sources/office-move-memo/images/entrance.jpg": {
+      "sha256": "767d5f1f0d3622f3b77c34bae9a15e5fd3561954155e725272c573ce3ef738d1",
+      "checked": "테스트용으로 도형을 그려 만든 그림. 실제 화면이나 사진이 아님"
+    }
+  }
+}

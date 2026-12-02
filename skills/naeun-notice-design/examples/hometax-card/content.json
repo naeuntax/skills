@@ -45,8 +45,7 @@
           { "title": "홈택스 로그인", "blocks": [
             "원장님 본인 계정으로 로그인해 주세요. 계정이 없으시면 먼저 회원가입을 해 주세요.",
             { "type": "links", "items": [
-              { "label": "홈택스 열기", "href": "https://www.hometax.go.kr/" },
-              { "label": "회원가입 안내", "href": "https://naeuntax.notion.site/p/b47a2b49e63644d5a70e5bbdf78aaf9d?pvs=25" }
+              { "label": "홈택스 열기", "href": "https://www.hometax.go.kr/" }
             ] }
           ] },
           { "title": "사업장 전환", "blocks": [

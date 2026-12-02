@@ -27,7 +27,8 @@ skills/<스킬 이름>/
 
 ## 올리기 전 점검
 
-1. `python3 scripts/validate.py`가 통과합니다.
+0. [AGENTS.md](AGENTS.md)를 읽었고, 처음이라면 `git config core.hooksPath .githooks`를 실행했습니다.
+1. `python3 scripts/check_sensitive.py`와 `python3 scripts/validate.py`가 통과합니다.
 2. 예시와 테스트 자료에 실제 고객의 이름, 사업자등록번호, 주민등록번호, 카드·계좌번호, 연락처가 없습니다. 화면 캡처도 확인합니다. **이 저장소는 공개 저장소입니다.**
 3. 내부 업무 기준, 수수료 정책, 고객 명단처럼 밖에 나가면 안 되는 내용이 없습니다. 그런 스킬은 비공개 저장소에 둡니다.
 4. `README.md`의 스킬 목록에 새 스킬을 한 줄 추가했습니다.
@@ -36,7 +37,7 @@ skills/<스킬 이름>/
 ## 배포
 
 ```
-git tag v1.0.1
+git tag v1.0.2
 git push origin main --tags
 ```
 
