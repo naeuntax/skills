@@ -19,7 +19,7 @@
 |---|---|---|
 | Claude 앱 (claude.ai, 데스크톱) | ZIP 업로드 | 요청하면 자동으로 쓰임 |
 | Claude Code | 명령어 두 줄 | 요청하면 자동으로 쓰임, 업데이트도 명령어 |
-| Codex | 폴더 복사 | 요청하면 자동으로 쓰임 |
+| Codex | 명령어 두 줄 | 요청하면 자동으로 쓰임 |
 | ChatGPT | 대화나 프로젝트에 ZIP 첨부 | 매번 "첨부한 스킬대로"라고 말해야 함 |
 
 도구별 자세한 순서는 [docs/install.md](docs/install.md)에 있습니다. 여기에는 빠르게 시작하는 방법만 적습니다.
@@ -42,12 +42,21 @@
 **Codex**
 
 ```
-git clone https://github.com/naeuntax/skills.git ~/dev/naeun-skills
-mkdir -p ~/.codex/skills
-cp -R ~/dev/naeun-skills/skills/naeun-notice-design ~/.codex/skills/
+codex plugin marketplace add naeuntax/skills
+codex plugin add naeun@naeun-skills
 ```
 
 Codex를 새로 시작한 뒤 평소처럼 요청합니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
+
+**한 줄로 설치 (npx)**
+
+Node.js가 있다면 도구를 가리지 않고 한 줄로 설치할 수 있습니다. Claude Code, Codex, Cursor 등 설치된 도구를 찾아 물어봅니다.
+
+```
+npx skills add naeuntax/skills
+```
+
+`skills`는 Vercel이 만든 외부 설치 도구로, 세무법인나은이 관리하지 않습니다.
 
 **ChatGPT**
 
