@@ -1,0 +1,13 @@
+{
+  "name": "세무법인나은",
+  "logo": "naeun-logo.webp",
+  "logoSize": [512, 125],
+  "favicon": "naeun-favicon.webp",
+  "contactLabel": "담당자 문의",
+  "phone": "02-6207-2536",
+  "email": "naeun@naeun.tax",
+  "lines": [
+    "서울 강남구 테헤란로5길 24, 장연빌딩 2층",
+    "사업자등록번호 832-87-01222 · 팩스 02-6280-6512"
+  ]
+}

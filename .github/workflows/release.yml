@@ -1,0 +1,20 @@
+name: release
+# v1.0.0 같은 태그를 올리면 스킬별 ZIP을 만들어 Releases에 붙인다.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - run: python3 scripts/validate.py
+      - run: python3 scripts/package.py
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes "변경 내용은 CHANGELOG.md를 보세요."
+        env:
+          GH_TOKEN: ${{ github.token }}

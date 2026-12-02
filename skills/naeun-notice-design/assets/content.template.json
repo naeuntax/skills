@@ -1,0 +1,36 @@
+{
+  "org": "naeun",
+  "cover": {
+    "scope": ["누구에게 드리는 안내", "기준·시점"],
+    "title": ["제목 첫 줄", "제목 둘째 줄"],
+    "intro": ["독자가 해야 할 일을 한 문장으로.", "그렇게 하면 무엇이 되는지 한 문장으로."],
+    "cta": { "label": "바로가기", "href": "https://example.com/" }
+  },
+  "sections": [
+    {
+      "id": "before",
+      "title": "미리 확인하실 내용",
+      "blocks": [
+        { "type": "table", "rows": [
+          { "term": "대상", "body": "누가 해당되는지 적습니다." },
+          { "term": "기한", "body": "**0월 0일**까지입니다." }
+        ] }
+      ]
+    },
+    {
+      "id": "how",
+      "title": "진행 순서",
+      "blocks": [
+        { "type": "steps", "items": [
+          { "title": "첫 단계", "blocks": [
+            "무엇을 하는지 한두 문장으로 적습니다. [[버튼 이름]]을 눌러 주세요."
+          ] },
+          { "title": "둘째 단계", "blocks": ["다음에 할 일을 적습니다."] }
+        ] }
+      ]
+    }
+  ],
+  "footer": {
+    "sources": [{ "label": "출처 기관 · 자료 이름", "href": "https://example.com/" }]
+  }
+}

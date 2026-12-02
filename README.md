@@ -1,0 +1,55 @@
+# 세무법인나은 스킬 모음
+
+세무법인나은이 업무에 쓰는 AI 스킬을 모아 둔 저장소입니다. 스킬은 AI에게 "이 일은 이렇게 하라"고 알려 주는 설명서와 도구 묶음으로, 한 번 설치해 두면 누가 요청해도 같은 방식으로 결과물이 나옵니다.
+
+> © 2026 세무법인나은. All rights reserved.
+> 이 저장소는 공개되어 있지만 오픈소스가 아닙니다. 세무법인나은 임직원의 업무용 설치·사용 외의 복제, 수정, 재배포를 허락하지 않습니다. 자세한 내용은 [LICENSE](LICENSE)를 보세요.
+
+## 들어 있는 스킬
+
+| 스킬 | 하는 일 | 이렇게 요청하세요 |
+|---|---|---|
+| [`naeun-notice-design`](skills/naeun-notice-design/SKILL.md) | 공문·안내문 내용을 글, 워드·한글·PDF, 사진, 화면 캡처 어떤 형태로 받아도 나은 안내문 디자인의 HTML 한 파일로 만듭니다. | "이 공문을 안내문으로 만들어줘" |
+
+## 어디서 쓸 수 있나요
+
+| 도구 | 설치 방법 | 한 번 설치 후 |
+|---|---|---|
+| Claude 앱 (claude.ai, 데스크톱) | ZIP 업로드 | 요청하면 자동으로 쓰임 |
+| Claude Code | 명령어 두 줄 | 요청하면 자동으로 쓰임, 업데이트도 명령어 |
+| Codex | 폴더 복사 | 요청하면 자동으로 쓰임 |
+| ChatGPT | 대화나 프로젝트에 ZIP 첨부 | 매번 "첨부한 스킬대로"라고 말해야 함 |
+
+도구별 자세한 순서는 [docs/install.md](docs/install.md)에 있습니다. 가장 많이 쓰는 두 가지만 여기에 적습니다.
+
+**Claude 앱**
+
+1. [Releases](../../releases/latest)에서 `naeun-notice-design.zip`을 내려받습니다.
+2. Claude 앱의 설정 → 기능(Capabilities) → 스킬(Skills)에서 ZIP을 올립니다.
+3. 새 대화에서 공문이나 사진을 붙이고 "안내문으로 만들어줘"라고 요청합니다.
+
+**Claude Code**
+
+```
+/plugin marketplace add naeuntax/skills
+/plugin install naeun@naeun-skills
+```
+
+## 저장소 구성
+
+```
+skills/<스킬 이름>/     스킬 하나 = 폴더 하나 (SKILL.md가 설명서)
+docs/install.md        도구별 설치·사용·업데이트 방법
+tests/<스킬 이름>/      반복 테스트용 자료와 비교 도구
+scripts/validate.py    모든 스킬의 형식 검사
+scripts/package.py     업로드용 ZIP 만들기
+.claude-plugin/        Claude Code 명령어 설치용 설정
+CONTRIBUTING.md        스킬을 추가하거나 고치는 규칙
+CHANGELOG.md           버전별 변경 기록
+```
+
+스킬을 추가하거나 고치려면 [CONTRIBUTING.md](CONTRIBUTING.md)를 먼저 읽어 주세요.
+
+## 문의
+
+세무법인나은 · naeun@naeun.tax
