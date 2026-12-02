@@ -36,9 +36,19 @@ skills/<스킬 이름>/
 
 ## 배포
 
+`main`에는 직접 올릴 수 없습니다. 브랜치를 만들어 PR을 열고, 자동 검사(`validate`)가 통과하면 병합합니다.
+
 ```
+git checkout -b <브랜치 이름>
+git push -u origin <브랜치 이름>     # 그다음 GitHub에서 PR 열기
+```
+
+병합한 뒤 새 버전을 내려면 `main`에서 태그를 올립니다.
+
+```
+git checkout main && git pull
 git tag v1.0.2
-git push origin main --tags
+git push origin v1.0.2
 ```
 
 태그를 올리면 스킬별 ZIP이 자동으로 만들어져 Releases에 붙습니다. Claude 앱과 ChatGPT 사용자는 그 ZIP을 받아 씁니다. 손으로 만들려면 `python3 scripts/package.py`.

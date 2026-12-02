@@ -68,12 +68,13 @@
 
 ```
 git clone https://github.com/naeuntax/skills.git ~/dev/naeun-skills
+mkdir -p ~/.codex/skills
 cp -R ~/dev/naeun-skills/skills/naeun-notice-design ~/.codex/skills/
 ```
 
 **사용**
 
-평소처럼 요청하면 됩니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
+설치한 뒤 Codex를 새로 시작하고 평소처럼 요청하면 됩니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
 
 **업데이트**
 
