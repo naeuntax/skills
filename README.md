@@ -19,10 +19,10 @@
 |---|---|---|
 | Claude 앱 (claude.ai, 데스크톱) | ZIP 업로드 | 요청하면 자동으로 쓰임 |
 | Claude Code | 명령어 두 줄 | 요청하면 자동으로 쓰임, 업데이트도 명령어 |
-| Codex | 폴더 복사 | 요청하면 자동으로 쓰임 |
+| Codex | 명령어 두 줄 | 요청하면 자동으로 쓰임 |
 | ChatGPT | 대화나 프로젝트에 ZIP 첨부 | 매번 "첨부한 스킬대로"라고 말해야 함 |
 
-도구별 자세한 순서는 [docs/install.md](docs/install.md)에 있습니다. 가장 많이 쓰는 두 가지만 여기에 적습니다.
+도구별 자세한 순서는 [docs/install.md](docs/install.md)에 있습니다. 여기에는 빠르게 시작하는 방법만 적습니다.
 
 **Claude 앱**
 
@@ -36,6 +36,38 @@
 /plugin marketplace add naeuntax/skills
 /plugin install naeun@naeun-skills
 ```
+
+설치 후에는 평소처럼 요청하면 됩니다. 직접 부르려면 `/naeun:naeun-notice-design`.
+
+**Codex**
+
+```
+codex plugin marketplace add naeuntax/skills
+codex plugin add naeun@naeun-skills
+```
+
+Codex를 새로 시작한 뒤 평소처럼 요청합니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
+
+**한 줄로 설치 (npx)**
+
+Node.js가 있다면 도구를 가리지 않고 한 줄로 설치할 수 있습니다. Claude Code, Codex, Cursor 등 설치된 도구를 찾아 물어봅니다.
+
+```
+npx skills add naeuntax/skills
+```
+
+`skills`는 Vercel이 만든 외부 설치 도구로, 세무법인나은이 관리하지 않습니다.
+
+**ChatGPT**
+
+ChatGPT에는 스킬을 설치해 두는 자리가 없어서 ZIP을 첨부해 씁니다. 코드 실행(데이터 분석)이 되는 요금제와 모델이 필요하며, 이 방식은 아직 직접 시험해 보지 않았습니다.
+
+1. [Releases](../../releases/latest)에서 `naeun-notice-design.zip`을 내려받습니다.
+2. 대화에 ZIP과 공문·사진을 함께 첨부하고 이렇게 요청합니다.
+
+   > 첨부한 ZIP을 풀어서 naeun-notice-design/SKILL.md를 읽고, 거기 적힌 순서와 규칙을 그대로 따라 이 공문을 안내문 HTML로 만들어줘. HTML은 직접 쓰지 말고 반드시 scripts/build.py를 실행해서 만들고, 만들어진 파일을 그대로 내려받게 해줘.
+
+자주 쓴다면 프로젝트(또는 맞춤형 GPT)에 ZIP을 올려 두고 위 문장을 지침에 넣어 두면, 그 안에서는 공문만 붙여도 됩니다.
 
 ## 저장소 구성
 

@@ -5,6 +5,7 @@
 - [Claude 앱](#claude-앱-claudeai-데스크톱-앱)
 - [Claude Code](#claude-code)
 - [Codex](#codex)
+- [한 줄로 설치 (npx)](#한-줄로-설치-npx)
 - [ChatGPT](#chatgpt)
 - [공통: 잘 요청하는 법](#공통-잘-요청하는-법)
 
@@ -66,22 +67,55 @@
 
 **설치**
 
+터미널에서 실행합니다.
+
 ```
-git clone https://github.com/naeuntax/skills.git ~/dev/naeun-skills
-cp -R ~/dev/naeun-skills/skills/naeun-notice-design ~/.codex/skills/
+codex plugin marketplace add naeuntax/skills
+codex plugin add naeun@naeun-skills
 ```
 
 **사용**
 
-평소처럼 요청하면 됩니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
+설치한 뒤 Codex를 새로 시작하고 평소처럼 요청하면 됩니다. 스킬이 잡히지 않으면 "naeun-notice-design 스킬로"라고 덧붙입니다.
 
 **업데이트**
 
 ```
-cd ~/dev/naeun-skills && git pull
-rm -rf ~/.codex/skills/naeun-notice-design
-cp -R skills/naeun-notice-design ~/.codex/skills/
+codex plugin marketplace upgrade
+codex plugin add naeun@naeun-skills
 ```
+
+**명령어가 없는 예전 버전이라면**
+
+`codex plugin` 명령이 없으면 폴더를 직접 복사합니다.
+
+```
+git clone https://github.com/naeuntax/skills.git ~/dev/naeun-skills
+mkdir -p ~/.codex/skills
+cp -R ~/dev/naeun-skills/skills/naeun-notice-design ~/.codex/skills/
+```
+
+## 한 줄로 설치 (npx)
+
+Node.js가 설치되어 있으면 도구를 가리지 않고 같은 명령으로 설치할 수 있습니다. Claude Code, Codex, Cursor 등 컴퓨터에 있는 도구를 찾아 어디에 설치할지 물어봅니다.
+
+```
+npx skills add naeuntax/skills
+```
+
+묻지 않고 바로 설치하려면 도구와 범위를 적어 줍니다.
+
+```
+npx skills add naeuntax/skills --skill naeun-notice-design -a codex -g -y
+```
+
+업데이트는 `npx skills update`, 삭제는 `npx skills remove naeun-notice-design`.
+
+알아 둘 점
+
+- `skills`는 Vercel이 만든 외부 설치 도구이며 세무법인나은이 관리하지 않습니다. 익명 사용 통계를 보내며, 끄려면 명령 앞에 `DISABLE_TELEMETRY=1`을 붙입니다.
+- 이 방법은 스킬 폴더를 `~/.agents/skills/`에 두고 각 도구에 연결합니다. Claude Code를 주로 쓴다면 위의 `/plugin` 방식이 업데이트가 더 편합니다.
+- Claude 앱(claude.ai)과 ChatGPT에는 이 방법이 통하지 않습니다. ZIP을 올려야 합니다.
 
 ## ChatGPT
 
