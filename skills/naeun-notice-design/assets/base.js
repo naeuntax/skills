@@ -11,6 +11,10 @@
     vTitle.textContent = btn.closest('figure').querySelector('figcaption span').textContent;
     if (viewer.showModal) viewer.showModal(); else window.open(img.src);
   }));
+  // 그림 아래 '크게 보기' 글자를 눌러도 연다
+  document.querySelectorAll('.shot .zoom').forEach(z => z.addEventListener('click', () => {
+    z.closest('figure').querySelector('.open-image').click();
+  }));
   document.getElementById('viewer-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 })();
