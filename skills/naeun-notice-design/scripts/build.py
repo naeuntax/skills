@@ -70,14 +70,130 @@ TOKEN = re.compile(
     r"|(?P<br>[ \t]*\n[ \t]*)"
 )
 SENT_END = re.compile(r"(?<=[^\s\u00a0]) (?=[^\s\u00a0\[\]()*]{1,6}[.?!](?:[\s\u00a0\"'”’)]|$))")
+PARA_END = re.compile(r"(?<=[^\s\u00a0]) (?=[^\s\u00a0\[\]()*]{1,3}$)")
 DATE = re.compile(r"(\d+월) (?=\d+일)")
 SAFE_HREF = re.compile(r"^(https?://|mailto:|tel:|#)", re.I)
+UI_RE = re.compile(r"\[\[.+?\]\][가-힣]*")
+LINK_RE = re.compile(r"\[[^\]\n]+?\]\((?:[^()\s]|\([^()\s]*\))+\)")
+
+# 괄호·따옴표 묶음. 아이폰 사파리는 NBSP를 무시하고 '(' '‘' 뒤에서 줄을 바꾸므로 white-space:nowrap 묶음으로 감쌉니다.
+PAIRS = {"(": ")", "‘": "’", "“": "”", "「": "」", "『": "』", "《": "》", "〈": "〉", "<": ">"}
+GROUP_MAX = 18   # 이 글자 수 이하의 묶음은 통째로 한 줄에
+BOLD_MAX = 10    # 이 글자 수 이하의 굵은 말은 가르지 않음
+SPACES = " \u00a0"
+NW_OPEN, NW_CLOSE = "\ue000", "\ue001"  # 묶음 표시(빌드 중에만 쓰는 글자)
+NW_SPAN = '<span class="nw">'
 
 
 def glue(text):
-    """문장 끝 두 어절과 'N월 N일'을 줄바꿈되지 않게 붙입니다."""
+    """문장 끝 두 어절, 문단 끝 3자 이하 낱말, 'N월 N일'을 줄바꿈되지 않게 붙입니다."""
     text = SENT_END.sub("\u00a0", text)
+    text = PARA_END.sub("\u00a0", text)
     return DATE.sub("\\1\u00a0", text)
+
+
+def group_spans(text, protected=(), markers=()):
+    """괄호·따옴표 묶음 중 한 줄에 두어야 할 구간 [(시작, 끝)].
+
+    18자 이하 묶음은 통째로, 더 길면 '여는 기호+첫 낱말'과 '끝 두 낱말+닫는 기호+조사'를 묶습니다.
+    protected(버튼·링크 표기)의 안쪽은 건드리지 않고, 굵게(**) 표시를 가르는 구간은 만들지 않습니다.
+    """
+    def in_prot(i):
+        return any(a <= i < b for a, b in protected)
+
+    def ok(s, e):
+        if s >= e or "\n" in text[s:e]:
+            return False
+        if any((a < s < b) or (a < e < b) for a, b in protected):
+            return False
+        if any(p < s < p + 2 or p < e < p + 2 for p in markers):
+            return False
+        before = sum(1 for p in markers if p < s)
+        inside = sum(1 for p in markers if s <= p and p + 2 <= e)
+        return inside == 0 if before % 2 else inside % 2 == 0
+
+    spans = []
+
+    def add(s, e):
+        if ok(s, e) and all(e2 <= s or e <= s2 or (s2 <= s and e <= e2) or (s <= s2 and e2 <= e)
+                            for s2, e2 in spans):
+            spans.append((s, e))
+            return True
+        return False
+
+    def visible(s, e):
+        t = re.sub(r"\[\[(.+?)\]\]", r"\1", text[s:e]).replace("**", "")
+        t = re.sub(r"\[([^\]\n]+?)\]\((?:[^()\s]|\([^()\s]*\))+\)", r"\1", t)
+        return len(t)
+
+    def word_breaks(s, e):
+        return [k for k in range(s, e) if text[k] in SPACES and not in_prot(k)]
+
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c not in PAIRS or in_prot(i) or (c == "<" and text[i + 1:i + 2] in ("", " ")):
+            i += 1
+            continue
+        close, depth, j = PAIRS[c], 0, i
+        while j < n:
+            if in_prot(j):
+                j += 1
+                continue
+            if text[j] == c and close != c:
+                depth += 1
+            elif text[j] == close:
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        if j >= n:
+            i += 1
+            continue
+        end = j + 1
+        m = re.match(r"[가-힣]{1,4}", text[end:])  # 닫는 기호 뒤 조사
+        if m:
+            end += m.end()
+        if visible(i, end) <= GROUP_MAX:
+            if add(i, end):
+                i = end
+                continue
+        else:
+            gaps = word_breaks(i + 1, j)
+            if gaps:
+                add(i, gaps[0])                                   # 여는 기호 + 첫 낱말
+                tail = gaps[-2] + 1 if len(gaps) >= 2 else gaps[-1] + 1
+                add(max(tail, gaps[0] + 1), end)                  # 끝 두 낱말 + 닫는 기호 + 조사
+            else:
+                add(i, end)
+        i += 1
+    return spans
+
+
+def mark_groups(text):
+    """본문 표기 글자 안에 묶음 표시(NW_OPEN·NW_CLOSE)를 넣습니다."""
+    protected = [(m.start(), m.end()) for r in (UI_RE, LINK_RE) for m in r.finditer(text)]
+    markers, k = [], 0
+    while True:
+        k = text.find("**", k)
+        if k < 0:
+            break
+        if not any(a <= k < b for a, b in protected):
+            markers.append(k)
+            k += 2
+        else:
+            k += 1
+    spans = group_spans(text, protected, markers)
+    if not spans:
+        return text
+    events = sorted([(s, 1, -e) for s, e in spans] + [(e, 0, -s) for s, e in spans])
+    out, pos = [], 0
+    for at, kind, _ in events:
+        out.append(text[pos:at])
+        out.append(NW_OPEN if kind else NW_CLOSE)
+        pos = at
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def link(label_html, href, cls=None, where="link"):
@@ -91,9 +207,9 @@ def link(label_html, href, cls=None, where="link"):
 def rich(text, where="text", auto=True):
     if not isinstance(text, str):
         raise ContentError(f"{where}: 글자(문자열)가 와야 합니다 → {text!r}")
-    text = text.strip()
+    text = text.strip().replace(NW_OPEN, "").replace(NW_CLOSE, "")
     if auto:
-        text = glue(text)
+        text = mark_groups(glue(text))
     out, pos = [], 0
     for m in TOKEN.finditer(text):
         out.append(esc(text[pos:m.start()]))
@@ -103,12 +219,83 @@ def rich(text, where="text", auto=True):
             josa = m.group("josa")
             out.append(f'<span class="nw">{ui}{esc(josa)}</span>' if josa else ui)
         elif m.group("b") is not None:
-            out.append(f'<strong>{rich(m.group("b"), where, False)}</strong>')
+            short = len(plain(m.group("b").replace(NW_OPEN, "").replace(NW_CLOSE, ""))) <= BOLD_MAX
+            cls = ' class="nw"' if short else ""
+            out.append(f'<strong{cls}>{rich(m.group("b"), where, False)}</strong>')
         elif m.group("lt") is not None:
             out.append(link(esc(m.group("lt")), m.group("lh"), where=where))
         else:
             out.append(' <br class="pc">')
     out.append(esc(text[pos:]))
+    return "".join(out).replace(NW_OPEN, NW_SPAN).replace(NW_CLOSE, "</span>")
+
+
+OPENERS = "".join(k for k in PAIRS if k != "<")
+TAG_RE = re.compile(r"(<[^>]+>)")
+
+
+def nowrap_sweep(page_body):
+    """빌드 마지막 점검: 본문 전체에서 여는 괄호·따옴표가 바로 뒤 글자와 떨어질 수 있는 곳을 모두 묶습니다.
+
+    rich()를 거치지 않는 표 항목명·그림 제목·표 제목, 표기 사이에 걸친 묶음까지 잡습니다.
+    """
+    parts = TAG_RE.split(page_body)
+    stack, skip = [], 0
+    out = []
+    i = 0
+    while i < len(parts):
+        t = parts[i]
+        if t.startswith("<"):
+            name = re.match(r"</?([a-zA-Z0-9]+)", t)
+            name = name.group(1).lower() if name else ""
+            if name in ("script", "style", "svg", "title"):
+                skip += -1 if t.startswith("</") else (0 if t.endswith("/>") else 1)
+            elif name == "span" and not t.startswith("</"):
+                stack.append(t == NW_SPAN)
+            elif name == "span" and stack:
+                stack.pop()
+            elif name == "strong" and not t.startswith("</"):
+                stack.append('class="nw"' in t)
+            elif name == "strong" and stack:
+                stack.pop()
+            out.append(t)
+            i += 1
+            continue
+        if skip or any(stack) or not t or not any(c in t for c in OPENERS):
+            out.append(t)
+            i += 1
+            continue
+        raw = html.unescape(t)
+        spans = group_spans(raw)
+        covered = lambda k: any(s <= k < e for s, e in spans)  # noqa: E731
+        for k, c in enumerate(raw):  # 묶음이 안 되는 여는 기호도 바로 뒤 낱말과는 붙인다
+            if c in OPENERS and not covered(k) and k + 1 < len(raw) and raw[k + 1] not in SPACES:
+                e = k + 1
+                while e < len(raw) and raw[e] not in SPACES:
+                    e += 1
+                if all(e2 <= k or e <= s2 or (s2 <= k and e <= e2) for s2, e2 in spans):
+                    spans.append((k, e))
+        # 글자 마디가 여는 기호로 끝나고 바로 짧은 굵은 글씨·링크가 이어지면 함께 묶는다
+        tail = None
+        if raw and raw[-1] in OPENERS and not covered(len(raw) - 1) and i + 3 < len(parts):
+            o, inner, c = parts[i + 1], parts[i + 2], parts[i + 3]
+            if re.match(r"<(strong|a)\b", o) and c.startswith("</") and len(html.unescape(inner)) <= GROUP_MAX:
+                tail = len(raw) - 1
+        events = sorted([(s, 1, -e) for s, e in spans] + [(e, 0, -s) for s, e in spans])
+        pieces, pos = [], 0
+        for at, kind, _ in events:
+            pieces.append(esc(raw[pos:at]))
+            pieces.append(NW_SPAN if kind else "</span>")
+            pos = at
+        if tail is not None and tail >= pos:
+            pieces.append(esc(raw[pos:tail]))
+            pieces.append(NW_SPAN + esc(raw[tail:]) + parts[i + 1] + parts[i + 2] + parts[i + 3] + "</span>")
+            out.append("".join(pieces))
+            i += 4
+            continue
+        pieces.append(esc(raw[pos:]))
+        out.append("".join(pieces))
+        i += 1
     return "".join(out)
 
 
@@ -623,8 +810,14 @@ def build(content, base_dir):
     if len(sections) >= 2:
         n = len(sections)
         cols = n if n <= 4 else (3 if n in (5, 6, 9) else 4)
+        mcols = min(cols, 2)
+        # 마지막 줄이 덜 차면 빈 칸으로 채워 칸 선이 끊기지 않게 한다 (PC와 휴대폰의 열 수가 다르다)
+        fill_pc, fill_m = -n % cols, -n % mcols
+        for k in range(max(fill_pc, fill_m)):
+            cls = " ".join(c for c, on in (("pc", k < fill_pc), ("m", k < fill_m)) if on)
+            nav.append(f'<li class="fill {cls}" aria-hidden="true"></li>')
         nav_html = (f'<nav class="wrap" aria-label="{esc(kind)} 목차">\n'
-                    f'  <ol class="index" style="--cols:{cols};--mcols:{min(cols, 2)}">\n    '
+                    f'  <ol class="index" style="--cols:{cols};--mcols:{mcols}">\n    '
                     + "\n    ".join(nav) + "\n  </ol>\n</nav>")
 
     # 머리글 · 푸터
@@ -717,6 +910,9 @@ def build(content, base_dir):
 </body>
 </html>
 '''
+    # 여는 괄호·따옴표가 뒤 글자와 떨어지지 않게 본문 전체를 한 번 더 훑는다
+    b0, b1 = page.index("<body"), page.index("<script>")
+    page = page[:b0] + nowrap_sweep(page[b0:b1]) + page[b1:]
     # 문서 안 링크가 실제로 있는 곳을 가리키는지, id가 겹치지 않는지 최종 결과에서 확인
     body = page[page.index("<body"):page.index("<script>")]
     ids = re.findall(r'\sid="([^"]+)"', body)
