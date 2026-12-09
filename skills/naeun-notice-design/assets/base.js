@@ -1,4 +1,6 @@
 (() => {
+  // 스크립트가 돌 때만 인쇄·크게 보기를 보인다(오토 공문처럼 스크립트를 막는 곳에서는 숨는다)
+  document.documentElement.classList.add('js');
   document.getElementById('print').addEventListener('click', () => window.print());
 
   // 크게 보기
