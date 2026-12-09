@@ -39,6 +39,8 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tools a,.tools button{font-size:14px;line-height:20px;color:var(--muted-foreground);text-decoration:none;background:none;border:0;padding:0}
 .tools a:hover,.tools button:hover{color:var(--foreground);text-decoration:underline}
 .tools .bar{width:1px;height:14px;background:var(--border)}
+html:not(.js) .tools .bar,html:not(.js) #print,html:not(.js) .shot figcaption .zoom{display:none}
+html:not(.js) .open-image{cursor:default}
 
 /* 표지 */
 .cover .wrap{display:flex;flex-direction:column;align-items:center;gap:24px;padding-top:112px;padding-bottom:88px;text-align:center}
