@@ -299,6 +299,42 @@ def nowrap_sweep(page_body):
     return "".join(out)
 
 
+SENT_SPLIT = re.compile(r"(?<=[가-힣][.?!]) +(?=\S)")
+TAIL_PAREN = re.compile(r"\s*\(([^()\n]{1,40})\)$")
+
+
+def sentences(text):
+    """문단을 문장으로 나눕니다. 괄호·버튼·굵게·링크 표기 안쪽과 직접 넣은 줄바꿈(\\n)이 있는 문단은 나누지 않습니다."""
+    if "\n" in text:
+        return [text]
+    out, start = [], 0
+    for m in SENT_SPLIT.finditer(text):
+        left = text[start:m.start()]
+        if (left.count("(") != left.count(")") or left.count("[") != left.count("]")
+                or left.count("**") % 2):
+            continue
+        out.append(left)
+        start = m.end()
+    out.append(text[start:])
+    return out
+
+
+def cell(text, where):
+    """표 칸의 문단: 문장마다 한 덩어리로 묶어 새 문장이 줄 끝에 한두 낱말만 걸치지 않게 하고,
+    문단 끝에 붙은 괄호 보충 설명은 작은 글씨로 내립니다."""
+    if not isinstance(text, str):
+        raise ContentError(f"{where}: 글자(문자열)가 와야 합니다 → {text!r}")
+    text, tail = text.strip(), ""
+    m = TAIL_PAREN.search(text)
+    if m and m.start() > 0 and "[[" not in m.group(1) and "**" not in m.group(1):
+        tail = f' <small class="par">({rich(m.group(1), where, False)})</small>'
+        text = text[:m.start()]
+    parts = sentences(text)
+    if len(parts) < 2:
+        return rich(text, where) + tail
+    return " ".join(f'<span class="sent">{rich(t, where)}</span>' for t in parts) + tail
+
+
 def plain(text):
     """표기를 걷어낸 순수 글자 (title, aria-label 용)."""
     text = re.sub(r"\[\[(.+?)\]\]", r"\1", str(text))
@@ -542,6 +578,8 @@ class Builder:
         self.step_no_digits = set()
         self.step_blocks = 0
         self.apx = 0
+        self.figs = 0
+        self.in_example = False
 
     def uid(self, want, where):
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", want):
@@ -552,11 +590,12 @@ class Builder:
         return want
 
     # 문단류
-    def paragraphs(self, v, where):
-        return "".join(f"<p>{rich(t, where)}</p>" for t in as_list(v, where))
+    def paragraphs(self, v, where, render=rich):
+        return "".join(f"<p>{render(t, where)}</p>" for t in as_list(v, where))
 
     def b_p(self, b, where):
-        return f'<p>{rich(need(b, "text", where), where)}</p>'
+        render = cell if self.in_example else rich  # 예시 상자의 문단도 표 칸처럼 문장마다 묶는다
+        return f'<p>{render(need(b, "text", where), where)}</p>'
 
     def b_paras(self, b, where):
         return f'<div class="paras">{self.paragraphs(need(b, "items", where), where)}</div>'
@@ -591,7 +630,7 @@ class Builder:
             if len(term) > 12:
                 warn(w, f"항목명 '{term}'이 깁니다(12자 이하 권장). PC에서 두 줄로 넘어갑니다.")
             rows.append(f'<div><dt class="t-subtitle">{esc(term)}</dt>'
-                        f'<dd>{self.paragraphs(need(r, "body", w), w)}</dd></div>')
+                        f'<dd>{self.paragraphs(need(r, "body", w), w, cell)}</dd></div>')
         return f'<dl class="table">{"".join(rows)}</dl>'
 
     def b_appendix(self, b, where):
@@ -654,11 +693,16 @@ class Builder:
         narrow = size == "narrow" or (size == "auto" and w and h and h > w)
         dims = f' width="{w}" height="{h}"' if w and h else ""
         btn = "open-image photo" if f.get("crop") else "open-image"
+        # 크게 보기는 스크립트 없이 체크박스와 label로 연다(오토 공문 주소에서는 글 안의 스크립트가 실행되지 않는다)
+        self.figs += 1
+        zid = self.uid(f"zoom{self.figs}", where)
         return (f'<figure class="shot{" narrow" if narrow else ""}">'
-                f'<button type="button" class="{btn}" aria-haspopup="dialog" aria-label="{esc(plain(caption))} 크게 보기">'
-                f'<img src="{data_uri(mime, data)}" alt="{esc(alt)}"{dims} loading="lazy"></button>'
+                f'<input type="checkbox" class="zoom-toggle" id="{zid}" aria-label="{esc(plain(caption))} 크게 보기">'
+                f'<label class="{btn}" for="{zid}">'
+                f'<img src="{data_uri(mime, data)}" alt="{esc(alt)}"{dims} loading="lazy"></label>'
                 f'<figcaption><span>{esc(caption)}</span>'
-                f'<span class="zoom" aria-hidden="true">{icon("zoom")}크게 보기</span></figcaption></figure>')
+                f'<label class="zoom" for="{zid}" aria-hidden="true">{icon("zoom")}크게 보기</label></figcaption>'
+                f'<label class="zoom-close" for="{zid}" aria-hidden="true">닫기</label></figure>')
 
     def b_figure(self, b, where):
         return self.figure(b, where)
@@ -671,7 +715,12 @@ class Builder:
 
     # 묶음
     def b_example(self, b, where):
-        return f'<div class="example">{self.blocks(need_list(b, "blocks", where), where, INNER_BLOCKS)}</div>'
+        self.in_example = True
+        try:
+            inner = self.blocks(need_list(b, "blocks", where), where, INNER_BLOCKS)
+        finally:
+            self.in_example = False
+        return f'<div class="example">{inner}</div>'
 
     def b_steps(self, b, where):
         self.step_blocks += 1
@@ -755,12 +804,12 @@ def build(content, base_dir):
     cover = need(content, "cover", "content")
     if not isinstance(cover, dict):
         raise ContentError("cover: {...} 형태가 와야 합니다")
-    known(cover, {"title", "scope", "intro", "cta"}, "cover")
+    known(cover, {"title", "scope", "intro", "disclaimer", "cta"}, "cover")
     sections = need_list(content, "sections", "content", dict)
     footer = content.get("footer") or {}
     if not isinstance(footer, dict):
         raise ContentError("footer: {...} 형태가 와야 합니다")
-    bd.ids.update({"top", "contact", "viewer", "viewer-title", "viewer-img", "viewer-close", "print", "sources-title"})
+    bd.ids.update({"top", "contact", "print", "sources-title"})
 
     # 표지
     title_lines = as_list(need(cover, "title", "cover"), "cover.title")
@@ -779,6 +828,12 @@ def build(content, base_dir):
     if intro:
         spans = " ".join("<span>" + rich(t, "cover.intro") + "</span>" for t in intro)
         intro_html = f'<p class="intro">{spans}</p>'
+    disclaimer = as_list(cover.get("disclaimer"), "cover.disclaimer")
+    if disclaimer:
+        spans = " ".join("<span>" + rich(t, "cover.disclaimer") + "</span>" for t in disclaimer)
+        intro_html += f'\n  <p class="disclaimer">{spans}</p>'
+        if len(disclaimer) > 2:
+            warn("cover.disclaimer", "면책 문구가 3문장을 넘습니다. 2문장 이하로 줄여 주세요.")
     cta_html = ""
     if cover.get("cta"):
         c = cover["cta"]
@@ -900,11 +955,6 @@ def build(content, base_dir):
   <p class="name">{esc(name)}</p>{contact_line}{lines}{sources_html}
 </div></footer>
 
-<dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
-  <div class="viewer-bar"><span id="viewer-title"></span><button type="button" id="viewer-close">닫기</button></div>
-  <img id="viewer-img" alt="">
-</dialog>
-
 <script>
 {js}</script>
 </body>
@@ -919,7 +969,7 @@ def build(content, base_dir):
     dup = sorted({i for i in ids if ids.count(i) > 1})
     if dup:
         raise ContentError(f"id가 겹칩니다: {dup}. 구역·단계·상자의 id를 서로 다르게 지어 주세요.")
-    hidden = {"viewer", "viewer-title", "viewer-img", "viewer-close", "print", "sources-title"}
+    hidden = {"print", "sources-title"} | {i for i in ids if re.fullmatch(r"zoom\d+", i)}
     for target in sorted(set(re.findall(r'href="#([^"]+)"', body))):
         if target not in ids:
             raise ContentError(f"문서 안 링크 '#{target}'가 가리키는 곳이 없습니다 (있는 id: {sorted(set(ids) - hidden)})")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""줄바꿈 검사: 만든 안내문을 PC(1200px)·휴대폰(390px) 너비로 열어 어색한 줄바꿈을 찾는다.
+"""줄바꿈·스크롤 검사: 만든 안내문을 PC(1200px)·휴대폰(390px) 너비로 열어 어색한 줄바꿈과 뜻밖의 스크롤을 찾는다.
 
     python3 check_wrap.py 안내문.html
     python3 check_wrap.py 안내문.html --widths 1200 390 360
@@ -9,6 +9,7 @@
   - 괄호·따옴표 안 줄바꿈: 18자 이하 묶음이 두 줄로 갈림
   - 여는 기호 뒤 줄바꿈: '(' '‘' 가 줄 끝에 홀로 남음
   - 끝 글자 떨어짐: 문단 마지막 줄이 3자 이하
+  - 뜻밖의 스크롤: 상자 안에 세로 스크롤이 생김, PC에서 표가 옆으로 밀림, 화면이 옆으로 넘침
 
 이 컴퓨터에 설치된 Chrome·Edge·Chromium을 화면 없이 실행해 실제로 줄이 바뀌는 자리를 잰다.
 기본은 인터넷에 접속하지 않으므로 글꼴은 운영체제 기본 글꼴(맑은 고딕 등)로 대신한다.
@@ -100,6 +101,20 @@ window.addEventListener('load', async () => {
       }
     }
     for (const run of runs.values()) checkRun(run, label(el));
+  }
+  // 뜻밖의 스크롤: 세로 스크롤 상자는 어디에도 없어야 하고, 옆으로 미는 표는 휴대폰에서만 허용한다
+  const pc = window.innerWidth >= 769;
+  const root = document.documentElement;
+  if (root.scrollWidth > root.clientWidth + 1)
+    found.push({kind: '화면이 옆으로 넘침', where: '', text: (root.scrollWidth - root.clientWidth) + 'px'});
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    if (cs.position === 'fixed' || cs.display === 'none') continue;
+    const what = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (/auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1)
+      found.push({kind: '상자 안 세로 스크롤', where: label(el), text: what});
+    if (pc && /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1)
+      found.push({kind: 'PC에서 표가 옆으로 밀림', where: label(el), text: what});
   }
   checked = window.innerWidth;
   parent.postMessage(JSON.stringify({width: checked, found}), '*');
