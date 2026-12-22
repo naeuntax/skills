@@ -39,7 +39,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tools a,.tools button{font-size:14px;line-height:20px;color:var(--muted-foreground);text-decoration:none;background:none;border:0;padding:0}
 .tools a:hover,.tools button:hover{color:var(--foreground);text-decoration:underline}
 .tools .bar{width:1px;height:14px;background:var(--border)}
-html:not(.js) .tools .bar,html:not(.js) #print,html:not(.js) .shot figcaption .zoom{display:none}
+html:not(.js) .tools .bar,html:not(.js) #print{display:none}
 html:not(.js) .open-image{cursor:default}
 
 /* 표지 */
@@ -49,6 +49,9 @@ html:not(.js) .open-image{cursor:default}
 .cover-title{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.25px}
 .cover-title>span,.intro>span{display:block}
 .intro{color:var(--muted-foreground)}
+/* 표지 면책 문구: 작은 글씨, 문장마다 한 덩어리 */
+.disclaimer{font-size:14px;line-height:22px;color:var(--muted-foreground)}
+.disclaimer>span{display:block;text-wrap:balance}
 .cta{padding-top:8px}
 .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:12px 16px 12px 20px;border-radius:var(--radius-8);background:var(--primary);color:var(--background);text-decoration:none;font-size:14px;line-height:20px;font-weight:600}
 .btn-primary:hover{background:#00605a}
@@ -97,6 +100,10 @@ html:not(.js) .open-image{cursor:default}
 .link-btn:hover{background:var(--secondary)}
 .ui{display:inline-block;margin:0 2px 0 1px;padding:2px 8px;border:1px solid var(--border);border-bottom-width:2px;border-radius:var(--radius-8);background:var(--background);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
 .nw{white-space:nowrap}
+/* 표 칸의 문장 묶음: 새 문장이 줄 끝에 한두 낱말만 걸치지 않고 다음 줄에서 시작한다 */
+.sent{display:inline-block;max-width:100%}
+/* 문단 끝 괄호 보충 설명 */
+.par{display:inline-block;max-width:100%;font-size:.86em;color:var(--muted-foreground)}
 .note{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--radius-8);background:var(--secondary);font-size:14px;line-height:20px}
 .note svg{margin-top:2px;color:var(--muted-foreground)}
 .note a{font-weight:600;text-decoration:none}
@@ -109,7 +116,7 @@ html:not(.js) .open-image{cursor:default}
 .entries li::before{content:"";position:absolute;left:0;top:12px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
 
 /* 화면 예시 */
-.shot{padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.shot{position:relative;padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .shot.narrow{max-width:480px}
 .open-image{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:var(--radius-8);overflow:hidden;background:#fff;cursor:zoom-in}
 .open-image img{width:100%}
@@ -124,7 +131,8 @@ html:not(.js) .open-image{cursor:default}
 .lead{text-align:center}
 
 /* 확장 · 여러 열 표 */
-.grid{border-top:1px solid var(--foreground);overflow-x:auto}
+/* 옆으로만 밀린다. overflow-x만 주면 세로도 auto가 되어 1px 차이로 세로 스크롤 막대가 생기므로 세로는 막아 둔다 */
+.grid{border-top:1px solid var(--foreground);overflow-x:auto;overflow-y:hidden}
 .grid table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .grid caption{caption-side:bottom;padding-top:8px;text-align:left;font-size:12px;line-height:16px;color:var(--muted-foreground)}
 .grid th,.grid td{padding:14px 24px 14px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
@@ -151,12 +159,17 @@ html:not(.js) .open-image{cursor:default}
 .sources a{font-size:12px;line-height:16px;color:var(--muted-foreground);text-decoration:none}
 .sources a:hover{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}
 
-/* 크게 보기 */
-dialog.viewer{width:min(1200px,100vw - 32px);max-height:calc(100vh - 32px);padding:0;border:0;border-radius:var(--radius-12);overflow:auto;background:#fff}
-dialog.viewer::backdrop{background:rgba(9,9,11,.72)}
-.viewer-bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border);font-size:14px;line-height:20px;font-weight:600}
-.viewer-bar button{border:1px solid var(--border);border-radius:var(--radius-8);background:#fff;padding:6px 12px;font-size:14px;line-height:20px;font-weight:600}
-.viewer img{width:100%}
+/* 크게 보기 · 스크립트 없이 체크박스로 열고 닫는다(그림이나 '닫기'를 다시 누르면 닫힌다) */
+.zoom-toggle{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.zoom-toggle:focus-visible+.open-image{outline:2px solid var(--primary);outline-offset:2px}
+.zoom-close{display:none}
+@media screen{
+  html:has(.zoom-toggle:checked){overflow:hidden}
+  .zoom-toggle:checked+.open-image{position:fixed;inset:0;z-index:100;width:auto;border:0;border-radius:0;padding:64px 16px 24px;background:rgba(9,9,11,.86);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;cursor:zoom-out}
+  .zoom-toggle:checked+.open-image img{display:block;width:max(100%,760px);max-width:1200px;height:auto;margin:0 auto;aspect-ratio:auto;object-fit:contain;border-radius:var(--radius-8);background:#fff}
+  .shot.narrow .zoom-toggle:checked+.open-image img{width:max(100%,420px);max-width:560px}
+  .zoom-toggle:checked~.zoom-close{display:block;position:fixed;top:12px;right:16px;z-index:101;border-radius:var(--radius-8);background:#fff;padding:8px 16px;font-size:14px;line-height:20px;font-weight:600;color:var(--foreground);cursor:pointer}
+}
 
 /* 좁은 화면 */
 @media (max-width:768px){
@@ -193,7 +206,7 @@ dialog.viewer::backdrop{background:rgba(9,9,11,.72)}
 @page{size:A4;margin:15mm 16mm}
 @media print{
   body{font-size:10pt;line-height:1.6}
-  .tools,.skip,.index,.zoom,dialog,.sources,.cta{display:none!important}
+  .tools,.skip,.index,.zoom,.zoom-toggle,.zoom-close,.sources,.cta{display:none!important}
   .wrap{max-width:none;padding:0}
   .cover .wrap{padding:10mm 0 8mm}
   .cover-title{font-size:28pt;line-height:1.2}
