@@ -876,7 +876,7 @@ def build(content, base_dir):
                     + "\n    ".join(nav) + "\n  </ol>\n</nav>")
 
     # 머리글 · 푸터
-    known(footer, {"contactLabel", "phone", "email", "lines", "sources", "sourcesTitle"}, "footer")
+    known(footer, {"contact", "contactLabel", "phone", "email", "lines", "sources", "sourcesTitle"}, "footer")
     name = org["name"]
     logo_html = f'<span class="name t-subtitle">{esc(name)}</span>'
     if org.get("logo"):
@@ -891,15 +891,21 @@ def build(content, base_dir):
     if org.get("favicon"):
         mime, data, _, _ = load_image(org_dir / org["favicon"], "org.favicon")
         fav_html = f'<link rel="icon" href="{data_uri(mime, data)}">\n'
+    # contact가 false면 기관 프로필의 상호·연락처·주소를 넣지 않는다(오토 공문이 맨 아래에 붙인다).
+    # content.json에 직접 적은 문의처는 그 안내문만의 정보이므로 그대로 둔다.
+    with_org = footer.get("contact", True)
+    if not isinstance(with_org, bool):
+        raise ContentError("footer.contact: true 또는 false여야 합니다")
+    profile = org if with_org else {}
     label = footer.get("contactLabel", org.get("contactLabel", "문의"))
-    phone = footer.get("phone", org.get("phone"))
-    email = footer.get("email", org.get("email"))
+    phone = footer.get("phone", profile.get("phone"))
+    email = footer.get("email", profile.get("email"))
     contacts = [f"<span>{esc(label)}</span>"]
     if phone:
         contacts.append(f'<a href="tel:{re.sub(r"[^0-9+]", "", phone)}">{esc(phone)}</a>')
     if email:
         contacts.append(f'<a href="mailto:{esc(email)}">{esc(email)}</a>')
-    lines = "".join(f"\n  <p>{esc(t)}</p>" for t in footer.get("lines", org.get("lines", [])))
+    lines = "".join(f"\n  <p>{esc(t)}</p>" for t in footer.get("lines", profile.get("lines", [])))
     sources_html = ""
     if footer.get("sources"):
         lis = "".join(f'\n      <li>{link(esc(need(s, "label", "footer.sources")), need(s, "href", "footer.sources"), where="footer.sources")}</li>'
@@ -908,6 +914,11 @@ def build(content, base_dir):
                         f'    <p id="sources-title" class="t-strong">{esc(footer.get("sourcesTitle", "관련 자료"))}</p>\n'
                         f'    <ul>{lis}\n    </ul>\n  </nav>')
     contact_line = f'\n  <p class="contacts">{"".join(contacts)}</p>' if len(contacts) > 1 else ""
+    name_line = f'\n  <p class="name">{esc(name)}</p>' if with_org else ""
+    footer_body = f"{name_line}{contact_line}{lines}{sources_html}"
+    # 넣을 것이 없어도 자리는 남긴다. 머리글의 문의 링크가 글 끝, 곧 오토가 붙인 연락처 바로 위로 간다.
+    footer_html = (f'<footer id="contact" class="footer"><div class="wrap">{footer_body}\n</div></footer>'
+                   if footer_body else '<div id="contact"></div>')
 
     meta = content.get("meta", {})
     page_title = meta.get("title") or f'{" ".join(title_lines)} | {name}'
@@ -951,9 +962,7 @@ def build(content, base_dir):
 </div>
 </main>
 
-<footer id="contact" class="footer"><div class="wrap">
-  <p class="name">{esc(name)}</p>{contact_line}{lines}{sources_html}
-</div></footer>
+{footer_html}
 
 <script>
 {js}</script>

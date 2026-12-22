@@ -8,6 +8,14 @@ python3 tests/naeun-notice-design/annotate_check.py
 
 `scripts/annotate.py`가 받은 빨간 표시·형광펜·검은 막대를 지우고(글자 가장자리 붉은 번짐은 남기고), 기본색 테두리와 태그를 규칙대로 그리는지 봅니다. 검사용 그림은 도형으로 지어내 임시 폴더에서만 쓰고 지웁니다. Pillow가 없으면 건너뜁니다. `annotate.py`나 `references/screenshot-marks.md`를 고친 뒤에 돌립니다.
 
+## 하단 연락처 검사
+
+```
+python3 tests/naeun-notice-design/footer_check.py
+```
+
+`footer.contact`를 `false`로 하면 기관의 상호·연락처·사업자등록번호가 결과에서 모두 빠지고, 직접 적은 문의처와 관련 자료는 남는지 봅니다. `build.py`의 푸터를 고친 뒤에 돌립니다.
+
 ## 반복 테스트
 
 같은 자료를 여러 번, 여러 AI에게 맡겼을 때 같은 구성의 안내문이 나오는지 확인하는 방법입니다. 스킬의 규칙(`references/mapping-rules.md`)을 고친 뒤에 돌립니다.
@@ -36,7 +44,7 @@ python3 tests/naeun-notice-design/annotate_check.py
    python3 tests/naeun-notice-design/compare.py tests/naeun-notice-design/runs/<회차>
    ```
 
-   표지 제목, scope, 구역 수와 제목, 구역별 블록 구성, 그림 사용이 실행끼리 같은지 보여 줍니다.
+   표지 제목, scope, 구역 수와 제목, 구역별 블록 구성, 그림 사용, 하단 연락처를 넣었는지가 실행끼리 같은지 보여 줍니다.
 4. 갈린 곳과, AI가 "스스로 정했다"고 알린 곳을 `mapping-rules.md`에 규칙으로 추가하고 다시 돌립니다.
 
 ### 기준

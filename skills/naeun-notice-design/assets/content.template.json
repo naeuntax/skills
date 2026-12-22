@@ -31,6 +31,7 @@
     }
   ],
   "footer": {
+    "contact": false,
     "sources": [{ "label": "출처 기관 · 자료 이름", "href": "https://example.com/" }]
   }
 }
