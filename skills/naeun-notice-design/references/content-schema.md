@@ -105,4 +105,5 @@
 |---|---|
 | `sources` | `[{label, href}]` 관련 자료·출처 링크. 라벨은 "기관 · 자료 이름" 형식 |
 | `sourcesTitle` | 기본 "관련 자료" |
+| `contact` | 기본 `true`. `false`면 기관의 상호·연락처·주소·사업자등록번호를 넣지 않는다. 아래 줄에 직접 적은 값과 `sources`는 그대로 나온다. 언제 `false`인지는 `mapping-rules.md`의 "하단 연락처" |
 | `contactLabel`, `phone`, `email`, `lines` | 기관 프로필 값을 이 안내문에서만 덮어쓴다 |

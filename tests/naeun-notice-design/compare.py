@@ -72,6 +72,7 @@ def main():
             walk(s["blocks"])
         return out
     show("그림 사용", figs)
+    show("하단 연락처", lambda d: (d.get("footer") or {}).get("contact", True))
     show("관련 자료 수", lambda d: len((d.get("footer") or {}).get("sources", [])))
 
 
