@@ -44,8 +44,6 @@ html:not(.js) .open-image{cursor:default}
 
 /* 표지 */
 .cover .wrap{display:flex;flex-direction:column;align-items:center;gap:24px;padding-top:112px;padding-bottom:88px;text-align:center}
-.scope{display:flex;align-items:center;gap:12px;color:var(--primary)}
-.scope .rule{width:16px;height:1px;background:var(--primary)}
 .cover-title{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.25px}
 .cover-title>span,.intro>span{display:block}
 .intro{color:var(--muted-foreground)}

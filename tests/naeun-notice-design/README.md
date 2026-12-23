@@ -44,7 +44,7 @@ python3 tests/naeun-notice-design/footer_check.py
    python3 tests/naeun-notice-design/compare.py tests/naeun-notice-design/runs/<회차>
    ```
 
-   표지 제목, scope, 구역 수와 제목, 구역별 블록 구성, 그림 사용, 하단 연락처를 넣었는지가 실행끼리 같은지 보여 줍니다.
+   표지 제목, 구역 수와 제목, 구역별 블록 구성, 그림 사용, 하단 연락처를 넣었는지가 실행끼리 같은지 보여 줍니다.
 4. 갈린 곳과, AI가 "스스로 정했다"고 알린 곳을 `mapping-rules.md`에 규칙으로 추가하고 다시 돌립니다.
 
 ### 기준

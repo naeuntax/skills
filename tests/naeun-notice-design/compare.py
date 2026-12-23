@@ -48,7 +48,6 @@ def main():
         print()
 
     show("표지 제목", lambda d: " / ".join(d["cover"]["title"]) if isinstance(d["cover"]["title"], list) else d["cover"]["title"])
-    show("표지 scope", lambda d: d["cover"].get("scope"))
     show("표지 버튼", lambda d: (d["cover"].get("cta") or {}).get("label"))
     show("구역 수", lambda d: len(d["sections"]))
     show("구역 제목", lambda d: [s["title"] for s in d["sections"]])
