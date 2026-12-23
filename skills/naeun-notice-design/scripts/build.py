@@ -53,6 +53,30 @@ def warn(where, msg):
     warnings.append(f"{where}: {msg}")
 
 
+# 책임을 덜려고 붙이는 말. 사실(시행 전 개정안, 계산 기준)이나 할 일은 걸리지 않게 좁게 잡는다.
+DISCLAIMER = re.compile(
+    r"(상황|개별|사업장별|병·?의원별|지역|진료과)[^.]{0,20}(다를 수|달라질 수|다릅니다|달라집니다)"
+    r"|참고용(으로만|으로 제공|입니다|이며|이니)"
+    r"|기준으로 작성(했|하였|된|한)"
+    r"|책임(을|은)? ?지지 않|법적 ?(책임|효력)이? ?(없|을 지지)"
+    r"|정확한 (내용|적용|판단)[^.]{0,30}(문의|확인)"
+)
+
+
+def warn_disclaimers(value, where=""):
+    """면책 문구로 보이는 문장을 찾아 알린다. 지우는 것은 글을 쓰는 쪽이 정한다."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            warn_disclaimers(v, f"{where}.{k}" if where else k)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            warn_disclaimers(v, f"{where}[{i}]")
+    elif isinstance(value, str):
+        m = DISCLAIMER.search(value.replace("*", "").replace("\u00a0", " "))
+        if m:
+            warn(where, f"'{m.group(0)}'은 면책 문구로 보입니다. 본업 밖 분야의 표지 문구(cover.disclaimer)나 참고용 계산표가 아니면 빼 주세요.")
+
+
 def icon(name):
     return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">{ICON[name]}</svg>'
 
@@ -831,6 +855,8 @@ def build(content, base_dir):
         intro_html += f'\n  <p class="disclaimer">{spans}</p>'
         if len(disclaimer) > 2:
             warn("cover.disclaimer", "면책 문구가 3문장을 넘습니다. 2문장 이하로 줄여 주세요.")
+    warn_disclaimers({k: v for k, v in content.items() if k != "cover"})
+    warn_disclaimers({k: v for k, v in cover.items() if k != "disclaimer"}, "cover")
     cta_html = ""
     if cover.get("cta"):
         c = cover["cta"]

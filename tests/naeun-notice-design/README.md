@@ -16,6 +16,14 @@ python3 tests/naeun-notice-design/footer_check.py
 
 `footer.contact`를 `false`로 하면 기관의 상호·연락처·사업자등록번호가 결과에서 모두 빠지고, 직접 적은 문의처와 관련 자료는 남는지 봅니다. `build.py`의 푸터를 고친 뒤에 돌립니다.
 
+## 면책 문구 검사
+
+```
+python3 tests/naeun-notice-design/disclaimer_check.py
+```
+
+정한 자리가 아닌 곳의 면책 문구를 빌드가 알리고, 표지 `cover.disclaimer`와 할 일·사실(확정 전 개정안, 계산 기준)은 알리지 않는지 봅니다. `build.py`의 `DISCLAIMER`를 고친 뒤에 돌립니다.
+
 ## 반복 테스트
 
 같은 자료를 여러 번, 여러 AI에게 맡겼을 때 같은 구성의 안내문이 나오는지 확인하는 방법입니다. 스킬의 규칙(`references/mapping-rules.md`)을 고친 뒤에 돌립니다.
