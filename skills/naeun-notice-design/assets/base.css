@@ -47,9 +47,6 @@ html:not(.js) .open-image{cursor:default}
 .cover-title{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.25px}
 .cover-title>span,.intro>span{display:block}
 .intro{color:var(--muted-foreground)}
-/* 표지 면책 문구: 작은 글씨, 문장마다 한 덩어리 */
-.disclaimer{font-size:14px;line-height:22px;color:var(--muted-foreground)}
-.disclaimer>span{display:block;text-wrap:balance}
 .cta{padding-top:8px}
 .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:12px 16px 12px 20px;border-radius:var(--radius-8);background:var(--primary);color:var(--background);text-decoration:none;font-size:14px;line-height:20px;font-weight:600}
 .btn-primary:hover{background:#00605a}
