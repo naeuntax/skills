@@ -74,7 +74,7 @@ def warn_disclaimers(value, where=""):
     elif isinstance(value, str):
         m = DISCLAIMER.search(value.replace("*", "").replace("\u00a0", " "))
         if m:
-            warn(where, f"'{m.group(0)}'은 면책 문구로 보입니다. 나은 안내문에는 면책 문구를 쓰지 않으니 빼 주세요.")
+            warn(where, f"'{m.group(0)}'은 면책 문구로 보입니다. 본업 밖 분야의 표지 문구(cover.disclaimer)나 참고용 계산표가 아니면 빼 주세요.")
 
 
 def icon(name):
@@ -849,8 +849,12 @@ def build(content, base_dir):
     if intro:
         spans = " ".join("<span>" + rich(t, "cover.intro") + "</span>" for t in intro)
         intro_html = f'<p class="intro">{spans}</p>'
-    if cover.get("disclaimer"):
-        warn("cover.disclaimer", "면책 문구는 쓰지 않아 무시합니다. content.json에서 지워 주세요.")
+    disclaimer = as_list(cover.get("disclaimer"), "cover.disclaimer")
+    if disclaimer:
+        spans = " ".join("<span>" + rich(t, "cover.disclaimer") + "</span>" for t in disclaimer)
+        intro_html += f'\n  <p class="disclaimer">{spans}</p>'
+        if len(disclaimer) > 2:
+            warn("cover.disclaimer", "면책 문구가 3문장을 넘습니다. 2문장 이하로 줄여 주세요.")
     warn_disclaimers({k: v for k, v in content.items() if k != "cover"})
     warn_disclaimers({k: v for k, v in cover.items() if k != "disclaimer"}, "cover")
     cta_html = ""

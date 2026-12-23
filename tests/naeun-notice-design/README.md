@@ -22,7 +22,7 @@ python3 tests/naeun-notice-design/footer_check.py
 python3 tests/naeun-notice-design/disclaimer_check.py
 ```
 
-면책 문구로 보이는 문장을 빌드가 알리고, 할 일과 사실(확정 전 개정안, 계산 기준)은 알리지 않는지 봅니다. `build.py`의 `DISCLAIMER`를 고친 뒤에 돌립니다.
+정한 자리가 아닌 곳의 면책 문구를 빌드가 알리고, 표지 `cover.disclaimer`와 할 일·사실(확정 전 개정안, 계산 기준)은 알리지 않는지 봅니다. `build.py`의 `DISCLAIMER`를 고친 뒤에 돌립니다.
 
 ## 반복 테스트
 
