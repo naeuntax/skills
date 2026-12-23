@@ -818,11 +818,8 @@ def build(content, base_dir):
             warn("cover.title", f"제목 줄 '{t}'이 깁니다(줄당 12자 이하 권장). 줄을 나누어 주세요.")
     if len(title_lines) > 3:
         warn("cover.title", "제목이 3줄을 넘습니다. 2줄 이하가 가장 보기 좋습니다.")
-    scope = as_list(cover.get("scope"), "cover.scope")
-    scope_html = ""
-    if scope:
-        rule = '<span class="rule" aria-hidden="true"></span>'
-        scope_html = f'<p class="scope t-strong">{rule.join(f"<span>{esc(s)}</span>" for s in scope)}</p>'
+    if cover.get("scope"):
+        warn("cover.scope", "제목 위 작은 줄(scope)은 더 이상 만들지 않아 무시합니다. content.json에서 지워 주세요.")
     intro = as_list(cover.get("intro"), "cover.intro")
     intro_html = ""
     if intro:
@@ -838,7 +835,7 @@ def build(content, base_dir):
     if cover.get("cta"):
         c = cover["cta"]
         cta_html = f'<p class="cta">{link(esc(need(c, "label", "cover.cta")) + icon("arrow"), need(c, "href", "cover.cta"), "btn-primary", "cover.cta")}</p>'
-    cover_html = (f'<div class="cover"><div class="wrap">\n  {scope_html}\n'
+    cover_html = ('<div class="cover"><div class="wrap">\n'
                   f'  <h1 class="cover-title">{" ".join(f"<span>{esc(t)}</span>" for t in title_lines)}</h1>\n'
                   f'  {intro_html}\n  {cta_html}\n</div></div>')
 
